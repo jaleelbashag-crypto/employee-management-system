@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width: 680px; margin: 1.5rem auto;">
+    <h2 style="margin-bottom: 1rem;">Edit Employee</h2>
+    <form method="POST">
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Employee Code</label>
+                <input type="text" name="emp_code" value="{{ employee.emp_code }}" required>
+            </div>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="full_name" value="{{ employee.full_name }}" required>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" value="{{ employee.email }}" required>
+            </div>
+            <div class="form-group">
+                <label>Department</label>
+                <input type="text" name="department" value="{{ employee.department }}" required>
+            </div>
+            <div class="form-group">
+                <label>Designation</label>
+                <input type="text" name="designation" value="{{ employee.designation }}" required>
+            </div>
+            <div class="form-group">
+                <label>Phone (10 Digits)</label>
+                <input type="text" name="phone" pattern="\d{10}" value="{{ employee.phone }}" required>
+            </div>
+            <div class="form-group">
+                <label>Salary (₹)</label>
+                <input type="number" step="0.01" min="1" name="salary" value="{{ employee.salary }}" required>
+            </div>
+            <div class="form-group">
+                <label>Role</label>
+                <select name="role">
+                    <option value="employee" {% if employee.role == 'employee' %}selected{% endif %}>Employee</option>
+                    <option value="admin" {% if employee.role == 'admin' %}selected{% endif %}>Admin</option>
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Update Details</button>
+        <a href="{{ url_for('home') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

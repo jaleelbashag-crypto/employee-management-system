@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width: 650px; margin: 1.5rem auto;">
+    <div class="toolbar">
+        <h2>Employee Helpdesk</h2>
+        <span class="badge-role" style="background: var(--primary); color: #fff;">Active Session</span>
+    </div>
+
+    <div class="stat-box" style="margin-bottom: 1.5rem;">
+        <p style="color: var(--muted); font-size: 0.9rem;">Your Generated Helpdesk Reference Number</p>
+        <h2 style="color: var(--primary); letter-spacing: 1px;">{{ ticket_number }}</h2>
+        <p style="font-size: 0.85rem; color: var(--muted); margin-top: 0.3rem;">
+            The Helpdesk Admin has been notified with this reference number.
+        </p>
+    </div>
+
+    <form method="POST">
+        <input type="hidden" name="ticket_number" value="{{ ticket_number }}">
+        <div class="form-group">
+            <label>Issue Subject</label>
+            <input type="text" name="subject" placeholder="e.g., Payroll query, Leave approval, IT access" required>
+        </div>
+        <div class="form-group">
+            <label>Describe Your Query</label>
+            <textarea name="message" rows="4" style="width: 100%; padding: 0.65rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem;" placeholder="Write your message for the Helpdesk Admin..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Send Message to Helpdesk Admin</button>
+        <a href="{{ url_for('home') }}" class="btn btn-secondary">Back to Home</a>
+    </form>
+</div>
+{% endblock %}

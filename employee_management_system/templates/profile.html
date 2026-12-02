@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width: 700px; margin: 1.5rem auto;">
+    <div class="toolbar">
+        <h2>{{ employee.full_name }}</h2>
+        <span class="badge-role" style="background: var(--primary); color: #fff;">{{ employee.role }}</span>
+    </div>
+    <div class="profile-grid">
+        <div class="profile-item"><span>Employee Code</span><strong>{{ employee.emp_code }}</strong></div>
+        <div class="profile-item"><span>Email</span><strong>{{ employee.email }}</strong></div>
+        <div class="profile-item"><span>Department</span><strong>{{ employee.department }}</strong></div>
+        <div class="profile-item"><span>Designation</span><strong>{{ employee.designation }}</strong></div>
+        <div class="profile-item"><span>Phone</span><strong>{{ employee.phone }}</strong></div>
+        <div class="profile-item"><span>Salary</span><strong>₹{{ "%.2f"|format(employee.salary) }}</strong></div>
+    </div>
+    <div style="margin-top: 1.5rem;">
+        <a href="{{ url_for('home') }}" class="btn btn-secondary">Back to Employees</a>
+        {% if session.get('role') == 'admin' %}
+            <a href="{{ url_for('edit_employee', emp_id=employee.id) }}" class="btn btn-primary">Edit Profile</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

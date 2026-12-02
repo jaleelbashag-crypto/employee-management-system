@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="toolbar">
+        <h2>All Employees</h2>
+        <form method="GET" action="{{ url_for('home') }}" class="search-form">
+            <input type="text" name="q" value="{{ search_query }}" placeholder="Search by name or department...">
+            <button type="submit" class="btn btn-primary">Search</button>
+            {% if search_query %}
+                <a href="{{ url_for('home') }}" class="btn btn-secondary">Reset</a>
+            {% endif %}
+        </form>
+        {% if session.get('role') == 'admin' %}
+            <a href="{{ url_for('add_employee') }}" class="btn btn-primary">+ Add Employee</a>
+        {% endif %}
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Designation</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in employees %}
+                <tr>
+                    <td>{{ emp.emp_code }}</td>
+                    <td><a href="{{ url_for('profile', emp_id=emp.id) }}">{{ emp.full_name }}</a></td>
+                    <td>{{ emp.department }}</td>
+                    <td>{{ emp.designation }}</td>
+                    <td>{{ emp.email }}</td>
+                    <td>{{ emp.role | capitalize }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('profile', emp_id=emp.id) }}" class="btn btn-secondary btn-sm">Profile</a>
+                        {% if session.get('role') == 'admin' %}
+                            <a href="{{ url_for('edit_employee', emp_id=emp.id) }}" class="btn btn-primary btn-sm">Edit</a>
+                            <form method="POST" action="{{ url_for('delete_employee', emp_id=emp.id) }}" onsubmit="return confirm('Delete this employee?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" style="text-align:center;">No employees found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card auth-card">
+    <div style="display: flex; gap: 0.5rem; margin-bottom: 1.2rem;">
+        <button type="button" id="empTab" class="btn btn-primary" style="flex: 1;" onclick="setLoginMode('employee')">Employee Login</button>
+        <button type="button" id="adminTab" class="btn btn-secondary" style="flex: 1;" onclick="setLoginMode('admin')">Admin Login</button>
+    </div>
+
+    <h2 id="loginTitle" style="margin-bottom: 1rem;">Employee Login</h2>
+    <form method="POST">
+        <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="emailInput" name="email" placeholder="employee@company.com" required>
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Enter password" required>
+            <div style="text-align: right; margin-top: 0.35rem;">
+                <a href="{{ url_for('forgot_password') }}" style="font-size: 0.85rem; color: var(--primary);">Forgot Password?</a>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+    </form>
+    <p id="registerNote" style="margin-top: 1rem; font-size: 0.9rem;">
+        New employee? <a href="{{ url_for('register') }}">Register here</a>
+    </p>
+</div>
+
+<script>
+function setLoginMode(mode) {
+    const title = document.getElementById('loginTitle');
+    const emailInput = document.getElementById('emailInput');
+    const empTab = document.getElementById('empTab');
+    const adminTab = document.getElementById('adminTab');
+    const registerNote = document.getElementById('registerNote');
+
+    if (mode === 'admin') {
+        title.textContent = 'Admin Login';
+        emailInput.placeholder = 'admin@company.com';
+        adminTab.className = 'btn btn-primary';
+        empTab.className = 'btn btn-secondary';
+        registerNote.style.display = 'none';
+    } else {
+        title.textContent = 'Employee Login';
+        emailInput.placeholder = 'employee@company.com';
+        empTab.className = 'btn btn-primary';
+        adminTab.className = 'btn btn-secondary';
+        registerNote.style.display = 'block';
+    }
+}
+</script>
+{% endblock %}
