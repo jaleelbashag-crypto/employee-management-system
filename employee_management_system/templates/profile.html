@@ -18,6 +18,12 @@
         {% if session.get('role') == 'admin' %}
             <a href="{{ url_for('edit_employee', emp_id=employee.id) }}" class="btn btn-primary">Edit Profile</a>
         {% endif %}
+        <div style="margin-top: 20px;">
+    <a href="{{ url_for('edit_my_profile') }}" style="display: inline-block; padding: 10px 18px; background: var(--primary); color: #fff; text-decoration: none; border-radius: 6px; font-weight: 600;">
+        Edit My Profile
+    </a>
+</div>
+
     </div>
 </div>
 {% endblock %}

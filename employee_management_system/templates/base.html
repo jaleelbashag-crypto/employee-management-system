@@ -9,13 +9,15 @@
 <body>
     <nav class="navbar">
         <a href="{{ url_for('home') }}" class="brand">EMS Portal</a>
-        <div class="nav-links">
+           <div class="nav-links">
             {% if session.get('user_id') %}
                 <a href="{{ url_for('home') }}">Home</a>
-                <a href="{{ url_for('profile', emp_id=session['user_id']) }}">My Profile</a>
-                <a href="{{ url_for('helpdesk') }}">Helpdesk</a>
+                <a href="{{ url_for('profile', emp_id=session['user_id']) }}">Profile</a>
                 {% if session.get('role') == 'admin' %}
-                    <a href="{{ url_for('admin_panel') }}">Admin Panel</a>
+                    <a href="{{ url_for('view_tickets') }}">View Tickets</a>
+                    <a href="{{ url_for('admin_panel') }}">Admin</a>
+                {% else %}
+                    <a href="{{ url_for('helpdesk') }}">Helpdesk</a>
                 {% endif %}
                 <span class="badge-role">{{ session.get('role') }}</span>
                 <a href="{{ url_for('logout') }}">Logout</a>
@@ -23,8 +25,17 @@
                 <a href="{{ url_for('login') }}">Login</a>
                 <a href="{{ url_for('register') }}">Register</a>
             {% endif %}
+            <button type="button" id="themeToggleBtn" onclick="toggleTheme()" style="padding: 5px 12px; border-radius: 6px; border: none; background: #fff; color: #111827; cursor: pointer; font-weight: 600;">
+                🌙 Dark Mode
+            </button>
         </div>
     </nav>
+    {% if session.get('user_id') %}
+    <div style="max-width: 1100px; margin: 12px auto 0; padding: 8px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
+        <span><strong>Session Active:</strong> {{ session.get('name') }} ({{ session.get('role')|capitalize }})</span>
+        <span id="cookieBadge" style="background: var(--success); color: #fff; padding: 3px 10px; border-radius: 12px; font-weight: 600;">Cookies Active</span>
+    </div>
+    {% endif %}
 
     <div class="container">
         {% with messages = get_flashed_messages(with_categories=true) %}
@@ -37,5 +48,25 @@
 
         {% block content %}{% endblock %}
     </div>
+        <script>
+    function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        const btn = document.getElementById('themeToggleBtn');
+        if (btn) {
+            btn.innerHTML = theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
+        }
+    }
+    function toggleTheme() {
+        const next = (localStorage.getItem('site_theme') || 'light') === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('site_theme', next);
+        applyTheme(next);
+    }
+    applyTheme(localStorage.getItem('site_theme') || 'light');
+
+    const badge = document.getElementById('cookieBadge');
+    if (badge && document.cookie) {
+        badge.innerText = "Cookies Active (" + document.cookie.split(';').length + ")";
+    }
+    </script>
 </body>
 </html>

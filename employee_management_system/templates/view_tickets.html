@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 1050px; margin: 30px auto; background: var(--card); padding: 25px; border-radius: 10px; border: 1px solid var(--border);">
+    <h2 style="margin-bottom: 18px;">Raised Helpdesk Tickets</h2>
+    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+            <tr style="border-bottom: 2px solid var(--border);">
+                <th style="padding: 12px;">Ticket #</th>
+                <th style="padding: 12px;">Employee</th>
+                <th style="padding: 12px;">Issue Details</th>
+                <th style="padding: 12px;">Status</th>
+                <th style="padding: 12px;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in tickets %}
+            <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 12px;"><strong>{{ t.ticket_number }}</strong></td>
+                <td style="padding: 12px;">{{ t.employee_name }}<br><small style="color: var(--muted);">{{ t.employee_email }}</small></td>
+                <td style="padding: 12px;">{{ t.issue_description }}</td>
+                <td style="padding: 12px;">
+                    {% if t.status == 'Resolved' %}
+                        <span style="background: var(--success); color: #fff; padding: 4px 10px; border-radius: 12px; font-size: 0.85rem;">Okay / Resolved</span>
+                    {% else %}
+                        <span style="background: #f59e0b; color: #111827; padding: 4px 10px; border-radius: 12px; font-size: 0.85rem; font-weight: 600;">Pending</span>
+                    {% endif %}
+                </td>
+                <td style="padding: 12px;">
+                    {% if t.status != 'Resolved' %}
+                    <form method="POST" action="{{ url_for('resolve_ticket', ticket_id=t.id) }}">
+                        <button type="submit" style="padding: 6px 12px; background: var(--success); color: #fff; border: none; border-radius: 6px; cursor: pointer;">Mark Okay</button>
+                    </form>
+                    {% else %}
+                        ✔️ Done
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="padding: 16px; text-align: center; color: var(--muted);">No tickets raised yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

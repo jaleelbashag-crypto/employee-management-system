@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 500px; margin: 30px auto; background: var(--card); padding: 25px; border-radius: 10px; border: 1px solid var(--border);">
+    <h2 style="margin-bottom: 18px;">Edit My Profile</h2>
+    <form method="POST" action="{{ url_for('edit_my_profile') }}">
+        <div style="margin-bottom: 14px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 600;">Full Name</label>
+            <input type="text" name="full_name" value="{{ employee.full_name }}" required style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border);">
+        </div>
+        <div style="margin-bottom: 14px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 600;">Phone</label>
+            <input type="text" name="phone" value="{{ employee.phone }}" required style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border);">
+        </div>
+        <div style="margin-bottom: 18px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 600;">Department</label>
+            <input type="text" name="department" value="{{ employee.department }}" required style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border);">
+        </div>
+        <button type="submit" style="padding: 10px 18px; background: var(--success); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Save Changes</button>
+        <a href="{{ url_for('profile') }}" style="margin-left: 10px; padding: 10px 16px; background: var(--muted); color: #fff; text-decoration: none; border-radius: 6px;">Cancel</a>
+    </form>
+</div>
+{% endblock %}

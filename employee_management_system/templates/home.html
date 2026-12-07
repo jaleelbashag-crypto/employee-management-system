@@ -3,13 +3,8 @@
 <div class="card">
     <div class="toolbar">
         <h2>All Employees</h2>
-        <form method="GET" action="{{ url_for('home') }}" class="search-form">
-            <input type="text" name="q" value="{{ search_query }}" placeholder="Search by name or department...">
-            <button type="submit" class="btn btn-primary">Search</button>
-            {% if search_query %}
-                <a href="{{ url_for('home') }}" class="btn btn-secondary">Reset</a>
-            {% endif %}
-        </form>
+      <input type="text" id="liveSearchInput" placeholder="Type name, email, or department..." style="padding: 10px; width: 300px; border-radius: 6px; border: 1px solid var(--border);">
+
         {% if session.get('role') == 'admin' %}
             <a href="{{ url_for('add_employee') }}" class="btn btn-primary">+ Add Employee</a>
         {% endif %}
@@ -30,7 +25,7 @@
             </thead>
             <tbody>
                 {% for emp in employees %}
-                <tr>
+                <tr class="employee-row">
                     <td>{{ emp.emp_code }}</td>
                     <td><a href="{{ url_for('profile', emp_id=emp.id) }}">{{ emp.full_name }}</a></td>
                     <td>{{ emp.department }}</td>
@@ -54,4 +49,14 @@
         </table>
     </div>
 </div>
+<script>
+document.getElementById('liveSearchInput').addEventListener('input', function() {
+    const word = this.value.toLowerCase().trim();
+    document.querySelectorAll('.employee-row').forEach(function(row) {
+        row.style.display = (word === '' || row.textContent.toLowerCase().includes(word)) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}
+
 {% endblock %}

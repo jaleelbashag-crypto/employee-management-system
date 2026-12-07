@@ -10,6 +10,18 @@
     --success: #16a34a;
 }
 
+[data-theme="dark"] {
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --border: #334155;
+    --danger: #ef4444;
+    --success: #22c55e;
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
 body { background: var(--bg); color: var(--text); line-height: 1.5; }
 
@@ -103,6 +115,15 @@ th, td { padding: 0.85rem; text-align: left; border-bottom: 1px solid var(--bord
 th { background: #f8fafc; font-weight: 600; color: #334155; }
 tr:hover { background: #f8fafc; }
 .actions { display: flex; gap: 0.4rem; }
+
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+    background-color: #0f172a;
+    color: #f8fafc;
+    border-color: #475569;
+}
+
 
 /* Stats & Profile */
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }

@@ -7,6 +7,7 @@ from flask import Flask, render_template, request, redirect, url_for, session, f
 import mysql.connector
 from werkzeug.security import generate_password_hash, check_password_hash
 from itsdangerous import URLSafeTimedSerializer, SignatureExpired, BadSignature
+from flask import Flask, render_template, request, redirect, url_for, session, flash, make_response
 
 app = Flask(__name__)
 app.secret_key = "super_secret_employee_mgmt_key"
@@ -114,6 +115,16 @@ def login():
         email = request.form.get("email", "").strip()
         password = request.form.get("password", "")
 
+        session['user_id'] = user['id']
+        session['role'] = user['role']
+        session['name'] = user['full_name']
+        session['email'] = user['email']
+
+        resp = make_response(redirect(url_for('home'))) # Mee home function peru pettandi
+        resp.set_cookie('emp_user_name', user['full_name'])
+        resp.set_cookie('emp_user_role', user['role'])
+        return resp
+    
         conn = get_db_connection()
         cursor = conn.cursor(dictionary=True)
         cursor.execute("SELECT * FROM employees WHERE email = %s", (email,))
@@ -256,7 +267,10 @@ def reset_password(token):
 def logout():
     session.clear()
     flash("You have been logged out.", "info")
-    return redirect(url_for("login"))
+    resp = make_response(redirect(url_for("login")))
+    resp.delete_cookie("emp_user_name")
+    resp.delete_cookie("emp_user_role")
+    return resp
 
 # --- Home & Search ---
 @app.route("/home")
@@ -465,7 +479,17 @@ def helpdesk():
         subject = request.form.get("subject", "").strip()
         message = request.form.get("message", "").strip()
 
-        if subject and message and emp:
+    if subject and message and emp:
+            conn_t = get_db_connection()
+            cursor_t = conn_t.cursor()
+            cursor_t.execute("""
+                INSERT INTO tickets (ticket_number, employee_email, employee_name, issue_description, status)
+                VALUES (%s, %s, %s, %s, 'Pending')
+            """, (submitted_ticket, emp['email'], emp['full_name'], f"{subject}: {message}"))
+            conn_t.commit()
+            cursor_t.close()
+            conn_t.close()
+
             send_email_notification(
                 HELPDESK_ADMIN_EMAIL,
                 f"Helpdesk Query [{submitted_ticket}] - {subject}",
@@ -495,6 +519,62 @@ def profile(emp_id):
         return redirect(url_for("home"))
     return render_template("profile.html", employee=employee)
 
+@app.route('/view_tickets')
+def view_tickets():
+    if session.get('role') != 'admin':
+        return redirect(url_for('login'))
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM tickets ORDER BY created_at DESC")
+    tickets = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return render_template('view_tickets.html', tickets=tickets)
+
+@app.route('/resolve_ticket/<int:ticket_id>', methods=['POST'])
+def resolve_ticket(ticket_id):
+    if session.get('role') != 'admin':
+        return redirect(url_for('login'))
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("UPDATE tickets SET status = 'Resolved' WHERE id = %s", (ticket_id,))
+    conn.commit()
+    cursor.close()
+    conn.close()
+    return redirect(url_for('view_tickets'))
+
+
 if __name__ == "__main__":
     seed_default_admin()
     app.run(debug=True)
+
+@app.route('/edit_my_profile', methods=['GET', 'POST'])
+def edit_my_profile():
+    if 'user_id' not in session or session.get('role') != 'employee':
+        return redirect(url_for('login'))
+
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    if request.method == 'POST':
+        name = request.form['name']
+        mobile = request.form['mobile']
+        department = request.form['department']
+
+        cursor.execute("""
+            UPDATE employees 
+            SET name = %s, mobile = %s, department = %s 
+            WHERE id = %s
+        """, (name, mobile, department, session['user_id']))
+        conn.commit()
+        session['name'] = name
+        cursor.close()
+        conn.close()
+        flash('Profile updated in database!', 'success')
+        return redirect(url_for('profile'))
+
+    cursor.execute("SELECT * FROM employees WHERE id = %s", (session['user_id'],))
+    employee = cursor.fetchone()
+    cursor.close()
+    conn.close()
+    return render_template('edit_my_profile.html', employee=employee)    
